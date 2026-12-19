@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const allPosts = await getCollection('writing', ({ data }) => !data.draft);
+const posts = allPosts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const types = [...new Set(posts.map(p => p.data.type))].sort();
+
+const byYear = posts.reduce((acc, post) => {
+  const year = post.data.pubDate.getFullYear();
+  (acc[year] ??= []).push(post);
+  return acc;
+}, {} as Record<number, typeof posts>);
+const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
+---
+<BaseLayout title="Writing">
+  <h1>Writing</h1>
+
+  <div class="writing-filters">
+    <button class="filter-btn active" data-filter="all">all</button>
+    {types.map(type => (
+      <button class="filter-btn" data-filter={type}>{type}</button>
+    ))}
+  </div>
+
+  <div id="writing-list">
+  {years.map(year => (
+    <section class="year-group" data-year={year}>
+      <h2>{year}</h2>
+      <ul>
+        {byYear[year].map(post => (
+          <li data-type={post.data.type}>
+            <div class="post-row">
+              <a href={`/writing/${post.id}`}>{post.data.title}</a>
+              <span class="post-meta">
+                <small>{post.data.type}</small>
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                </time>
+              </span>
+            </div>
+            {post.data.description && (
+              <p class="post-desc">{post.data.description}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .writing-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-block-end: 2rem;
+  }
+
+  .filter-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.2rem 0;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .filter-btn:hover {
+    color: var(--text);
+  }
+
+  .filter-btn.active {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .year-group h2 {
+    margin-block-end: 0.5rem;
+    text-align: right;
+  }
+
+  .year-group ul {
+    padding-left: 0;
+  }
+
+  .year-group li {
+    padding-block: 0.4rem;
+  }
+
+  .post-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .post-row a {
+    font-size: 1.05rem;
+  }
+
+  .post-desc {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-block-end: 0;
+    max-width: none;
+    padding-top: 0.1rem;
+  }
+
+  .post-meta {
+    display: flex;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    align-items: baseline;
+  }
+
+  .year-group[hidden],
+  .year-group li[hidden] {
+    display: none;
+  }
+
+  #writing-list.filtered .post-meta small {
+    display: none;
+  }
+</style>
+
+<script>
+  function initFilter() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const groups = document.querySelectorAll<HTMLElement>('.year-group');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter!;
+        buttons.forEach(b => b.classList.toggle('active', b === btn));
+
+        const list = document.getElementById('writing-list')!;
+        list.classList.toggle('filtered', filter !== 'all');
+
+        groups.forEach(group => {
+          const items = group.querySelectorAll<HTMLLIElement>('li');
+          items.forEach(item => {
+            item.hidden = filter !== 'all' && item.dataset.type !== filter;
+          });
+          group.hidden = filter !== 'all' && [...items].every(i => i.hidden);
+        });
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFilter);
+</script>

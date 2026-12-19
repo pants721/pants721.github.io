@@ -1,0 +1,227 @@
+---
+import '@fontsource/source-serif-4/400.css';
+import '@fontsource/source-serif-4/400-italic.css';
+import '@fontsource/source-serif-4/700.css';
+import '@fontsource/source-code-pro/400.css';
+import '@fontsource/source-code-pro/500.css';
+import '@fontsource/monaspace-krypton/400.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import onekoConfig from '../config/oneko';
+
+const toKebab = (s: string) => s.replace(/([A-Z])/g, '-$1').toLowerCase();
+const onekoAttrs = Object.fromEntries(
+  Object.entries(onekoConfig).map(([k, v]) => [toKebab(k), String(v)])
+);
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+const startYear = 2026;
+const currentYear = new Date().getFullYear();
+const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${startYear}`;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/favicon.ico" />
+    <script type="module" src="/oneko.js"></script>
+    <ClientRouter />
+    <script is:inline>
+      function applyTheme() {
+        const stored = localStorage.getItem('theme');
+        document.documentElement.setAttribute('data-theme', stored ?? 'dark');
+      }
+      applyTheme();
+      document.addEventListener('astro:after-swap', applyTheme);
+    </script>
+  </head>
+  <body>
+    <canvas id="stars" aria-hidden="true" transition:persist></canvas>
+    <nav>
+      <div class="nav-logo-clip">
+        <a href="/" class="nav-logo-full">nukem.dev</a>
+      </div>
+      <a href="/" class="nav-logo">n</a>
+      <div class="nav-links">
+        <a href="/" aria-current={isActive('/') ? 'page' : undefined}>Home</a>
+        <a href="/writing" aria-current={isActive('/writing') ? 'page' : undefined}>Writing</a>
+        <a href="/projects" aria-current={isActive('/projects') ? 'page' : undefined}>Projects</a>
+        <a href="/resume.pdf">Résumé</a>
+        <a href="/contact" aria-current={isActive('/contact') ? 'page' : undefined}>Contact</a>
+      </div>
+      <button id="theme-toggle" aria-label="Toggle theme"></button>
+    </nav>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <p>Lucas Newcomb &copy; {yearStr}</p>
+    </footer>
+    <oneko-cat transition:persist {...onekoAttrs}></oneko-cat>
+    <script>
+      let _toggleController: AbortController | null = null;
+
+      function initToggle() {
+        _toggleController?.abort();
+        _toggleController = new AbortController();
+
+        const toggle = document.getElementById('theme-toggle');
+        if (!toggle) return;
+        const html = document.documentElement;
+
+        const getTheme = () => html.getAttribute('data-theme') ?? 'light';
+
+        const setTheme = (theme: string) => {
+          html.setAttribute('data-theme', theme);
+          localStorage.setItem('theme', theme);
+          toggle.textContent = theme === 'dark' ? '[day]' : '[nite]';
+        };
+
+        toggle.textContent = getTheme() === 'dark' ? '[day]' : '[nite]';
+
+        toggle.addEventListener('click', () => {
+          setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+        }, { signal: _toggleController.signal });
+      }
+
+      let _navScrollController: AbortController | null = null;
+
+      function initStickyNav() {
+        _navScrollController?.abort();
+        _navScrollController = new AbortController();
+
+        const nav = document.querySelector('nav');
+        if (!nav) return;
+
+        const update = () => nav.classList.toggle('stuck', window.scrollY > 0);
+        update();
+        window.addEventListener('scroll', update, {
+          passive: true,
+          signal: _navScrollController.signal,
+        });
+      }
+
+      let _starsCleanup: (() => void) | null = null;
+
+      function initStars() {
+        _starsCleanup?.();
+        _starsCleanup = null;
+
+        const canvas = document.getElementById('stars') as HTMLCanvasElement | null;
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d')!;
+        ctx.imageSmoothingEnabled = false;
+
+        const CONTENT_W = 760;
+        type Star = { x: number; y: number; size: number; base: number; phase: number; rate: number };
+        let stars: Star[] = [];
+        let raf = 0;
+
+        function build() {
+          stars = [];
+          const gutter = (window.innerWidth - CONTENT_W) / 2;
+          const narrow = gutter < 20;
+
+          if (narrow) {
+            const count = Math.min(Math.floor(window.innerWidth * window.innerHeight / 10000), 80);
+            for (let i = 0; i < count; i++) {
+              stars.push({
+                x: Math.floor(Math.random() * window.innerWidth),
+                y: Math.floor(Math.random() * window.innerHeight),
+                size: 1,
+                base: 0.15 + Math.random() * 0.35,
+                phase: Math.random() * Math.PI * 2,
+                rate: 0.4 + Math.random() * 1.6,
+              });
+            }
+            return;
+          }
+
+          const count = Math.min(Math.floor(gutter * window.innerHeight * 2 / 6000), 200);
+          const rEdge = window.innerWidth - gutter;
+          for (let i = 0; i < count; i++) {
+            const left = Math.random() < 0.5;
+            stars.push({
+              x: left ? Math.floor(Math.random() * gutter) : Math.floor(rEdge + Math.random() * gutter),
+              y: Math.floor(Math.random() * window.innerHeight),
+              size: Math.random() < 0.8 ? 1 : 2,
+              base: 0.3 + Math.random() * 0.7,
+              phase: Math.random() * Math.PI * 2,
+              rate: 0.4 + Math.random() * 1.6,
+            });
+          }
+        }
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          build();
+        }
+
+        function draw() {
+          raf = requestAnimationFrame(draw);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (document.documentElement.getAttribute('data-theme') !== 'dark') return;
+          const t = performance.now() / 1000;
+          for (const s of stars) {
+            const a = Math.max(0, s.base * (0.35 + 0.65 * Math.sin(t * s.rate + s.phase)));
+            ctx.fillStyle = `rgba(185,210,255,${a.toFixed(3)})`;
+            ctx.fillRect(s.x, s.y, s.size, s.size);
+          }
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+        raf = requestAnimationFrame(draw);
+
+        _starsCleanup = () => {
+          cancelAnimationFrame(raf);
+          window.removeEventListener('resize', resize);
+        };
+      }
+
+      let _logoFitCleanup: (() => void) | null = null;
+
+      function initLogoFit() {
+        _logoFitCleanup?.();
+        _logoFitCleanup = null;
+
+        const nav = document.querySelector('nav');
+        const logoFull = document.querySelector('.nav-logo-full') as HTMLElement | null;
+        if (!nav || !logoFull) return;
+
+        const logoWidth = logoFull.getBoundingClientRect().width;
+        if (logoWidth === 0) return;
+
+        // 1fr = (viewport - navPadding - contentWidth) / 2 >= logoWidth
+        // => threshold = contentWidth + 2 * logoWidth + navPadding
+        const navPadding = parseFloat(getComputedStyle(nav).paddingLeft) * 2;
+        const threshold = Math.ceil(760 + 2 * logoWidth + navPadding);
+
+        function update() {
+          nav!.classList.toggle('logo-too-wide', window.innerWidth < threshold);
+        }
+
+        update();
+        window.addEventListener('resize', update, { passive: true });
+        _logoFitCleanup = () => window.removeEventListener('resize', update);
+      }
+
+      document.addEventListener('astro:page-load', initToggle);
+      document.addEventListener('astro:page-load', initStickyNav);
+      document.addEventListener('astro:page-load', initLogoFit);
+      document.addEventListener('astro:page-load', initStars);
+    </script>
+  </body>
+</html>

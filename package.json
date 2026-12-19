@@ -1,0 +1,21 @@
+{
+  "name": "new-website",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/monaspace-krypton": "^5.3.1",
+    "@fontsource/source-code-pro": "^5.3.2",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "astro": "^7.5.2"
+  }
+}

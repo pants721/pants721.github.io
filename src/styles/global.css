@@ -1,0 +1,437 @@
+@property --logo-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* ── Fonts ───────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('/fonts/departure-mono/DepartureMono-Regular.woff2') format('woff2'),
+       url('/fonts/departure-mono/DepartureMono-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Reset ───────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Tokens ──────────────────────────────────────────────────── */
+:root {
+  --content-width:   760px;
+  --content-padding: 1.5rem;
+  --logo-duration:   0.2s;
+
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-mono:  'Monaspace Krypton', 'Departure Mono', 'Source Code Pro', monospace;
+
+  /* light mode defaults — warm paper */
+  --bg:         #F2E8D5;
+  --bg-alt:     #e8dcc6;
+  --text:       #3A2E25;
+  --text-muted: #7a6e62;
+  --link:       #3A2E25;
+  --border:     #c8bfb0;
+
+  --font-body:   var(--font-serif);
+  --font-chrome: var(--font-serif);
+}
+
+[data-theme="dark"] {
+  --bg:         #060a14;
+  --bg-alt:     #0b1020;
+  --text:       #cdd5e2;
+  --text-muted: #6b7585;
+  --link:       #cdd5e2;
+  --border:     #1e2840;
+}
+
+/* ── Base ────────────────────────────────────────────────────── */
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  background-color: var(--bg);
+  transition: background-color 0.15s ease;
+}
+
+body {
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  transition: color 0.15s ease;
+}
+
+/* ── Typography ──────────────────────────────────────────────── */
+h1, h2, h3, h4 {
+  font-family: var(--font-chrome);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.1rem; }
+
+p {
+  max-width: 65ch;
+  margin-block-end: 1em;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+/* Real inline prose links */
+article p:not(:first-of-type) a,
+article li a {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+time, small {
+  font-family: var(--font-chrome);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ── Layout ──────────────────────────────────────────────────── */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: 3rem var(--content-padding);
+  position: relative;
+  z-index: 1;
+  background-color: var(--bg);
+  transition: background-color 0.15s ease;
+}
+
+#stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: block;
+}
+
+/* ── Nav ─────────────────────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: none;
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+  display: grid;
+  grid-template-columns: 1fr minmax(auto, var(--content-width)) 1fr;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 1.5rem;
+  min-height: 2.75rem;
+}
+
+nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -3rem 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 88%, transparent) 40%,
+    transparent 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+  z-index: -1;
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+
+nav.stuck::before {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 75%, transparent) 40%,
+    transparent 100%
+  );
+}
+
+.nav-logo-clip {
+  grid-column: 1;
+  justify-self: stretch;
+  align-self: center;
+  overflow: hidden;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  --logo-fade: 0px;
+  mask-image: linear-gradient(to right, black calc(100% - var(--logo-fade)), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--logo-fade)), transparent 100%);
+  /* reverse: fade lingers through the return slide then dissolves */
+  transition: --logo-fade calc(var(--logo-duration) * 0.4) ease-out calc(var(--logo-duration) * 0.6);
+}
+
+nav.stuck .nav-logo-clip {
+  --logo-fade: 3ch;
+  /* forward: instant so letters are already fading when they hit the edge */
+  transition: --logo-fade 0s;
+}
+
+.nav-logo-full {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: auto;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(0);
+  /* reverse: tiny delay so n can disappear first */
+  transition: transform var(--logo-duration) ease-out calc(var(--logo-duration) * 0.05);
+}
+
+nav.stuck .nav-logo-full {
+  /* 10ch clears the n past the clip boundary before standalone n appears */
+  transform: translateX(10ch);
+  pointer-events: none;
+  transition: transform var(--logo-duration) ease-out 0s;
+}
+
+.nav-logo,
+.nav-logo-full {
+  text-decoration: none !important;
+}
+
+.nav-links {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+.nav-logo {
+  position: absolute;
+  left: calc(50% - var(--content-width) / 2 + var(--content-padding));
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: auto;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(-1 * var(--content-padding)));
+  /* reverse: instant hide and reset, no animation needed */
+  transition: opacity 0s, transform 0s;
+}
+
+nav.stuck .nav-logo {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+  /* forward: snap visible then slide in after nukem.dev's n clears the clip */
+  transition:
+    opacity    0s                              calc(var(--logo-duration) * 0.9),
+    transform  calc(var(--logo-duration) * 0.25) ease-out calc(var(--logo-duration) * 0.9);
+}
+
+nav a {
+  color: var(--text);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.2s ease;
+}
+
+nav a:hover {
+  text-decoration-color: currentColor;
+  opacity: 1;
+}
+
+nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+#theme-toggle {
+  grid-column: 3;
+  justify-self: end;
+  align-self: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+#theme-toggle:hover {
+  color: var(--text);
+}
+
+/* ── Oneko ───────────────────────────────────────────────────── */
+oneko-cat {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --border: var(--border);
+}
+
+/* ── Footer ──────────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  font-family: var(--font-chrome);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 1.5rem;
+  position: relative;
+  z-index: 1;
+  background-color: var(--bg);
+  transition: background-color 0.15s ease;
+}
+
+footer p {
+  max-width: none;
+  margin-inline: auto;
+  margin-block-end: 0;
+}
+
+/* ── Post / Article ──────────────────────────────────────────── */
+article h1 {
+  font-family: var(--font-chrome);
+  font-size: 2.2rem;
+  margin-block-end: 0.5rem;
+}
+
+article > p:first-of-type {
+  font-family: var(--font-chrome);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-block-end: 2rem;
+}
+
+article ul, article ol {
+  padding-left: 1.5rem;
+  max-width: 65ch;
+  margin-block-end: 1em;
+}
+
+/* ── Lists (index pages) ─────────────────────────────────────── */
+main ul {
+  list-style: none;
+}
+
+main ul li {
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-chrome);
+  font-size: 0.9rem;
+}
+
+main ul li a {
+  font-family: var(--font-chrome);
+  font-size: 1.05rem;
+}
+
+/* ── Section spacing ─────────────────────────────────────────── */
+section {
+  margin-block-end: 3rem;
+}
+
+section h2 {
+  margin-block-end: 1rem;
+}
+
+/* ── Logo fit: toggled by JS once actual logo width is measured ── */
+nav.logo-too-wide .nav-logo-clip {
+  display: none;
+}
+
+nav.logo-too-wide .nav-logo,
+nav.logo-too-wide.stuck .nav-logo {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: none;
+}
+
+/* Below content width: n formula goes negative, pin to padding ── */
+@media (max-width: 760px) {
+  .nav-logo,
+  nav.stuck .nav-logo {
+    left: var(--content-padding);
+  }
+}
+
+/* ── Phone: n into grid flow, compact links, stars through main ── */
+@media (max-width: 540px) {
+  nav {
+    grid-template-columns: auto 1fr auto;
+    padding: 0.5rem var(--content-padding);
+  }
+
+  .nav-logo,
+  nav.stuck .nav-logo {
+    position: static;
+    left: auto;
+    top: auto;
+    bottom: auto;
+  }
+
+  .nav-links {
+    gap: 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .nav-links a[href="/resume.pdf"] {
+    display: none;
+  }
+
+  main {
+    background-color: transparent;
+  }
+}
