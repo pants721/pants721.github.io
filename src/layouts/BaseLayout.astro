@@ -7,12 +7,6 @@ import '@fontsource/source-code-pro/500.css';
 import '@fontsource/monaspace-krypton/400.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import onekoConfig from '../config/oneko';
-
-const toKebab = (s: string) => s.replace(/([A-Z])/g, '-$1').toLowerCase();
-const onekoAttrs = Object.fromEntries(
-  Object.entries(onekoConfig).map(([k, v]) => [toKebab(k), String(v)])
-);
 
 interface Props {
   title: string;
@@ -34,7 +28,6 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" href="/favicon.ico" />
-    <script type="module" src="/oneko.js"></script>
     <ClientRouter />
     <script is:inline>
       function applyTheme() {
@@ -42,12 +35,23 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         document.documentElement.setAttribute('data-theme', stored ?? 'dark');
       }
       applyTheme();
+      document.addEventListener('astro:before-swap', applyTheme);
       document.addEventListener('astro:after-swap', applyTheme);
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') {
+          document.documentElement.classList.add('no-transition');
+          requestAnimationFrame(function() {
+            requestAnimationFrame(function() {
+              document.documentElement.classList.remove('no-transition');
+            });
+          });
+        }
+      });
     </script>
   </head>
   <body>
     <canvas id="stars" aria-hidden="true" transition:persist></canvas>
-    <nav>
+    <nav data-oneko-zone="avoid">
       <div class="nav-logo-clip">
         <a href="/" class="nav-logo-full">nukem.dev</a>
       </div>
@@ -67,7 +71,6 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
     <footer>
       <p>Lucas Newcomb &copy; {yearStr}</p>
     </footer>
-    <oneko-cat transition:persist {...onekoAttrs}></oneko-cat>
     <script>
       let _toggleController: AbortController | null = null;
 
@@ -111,14 +114,16 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         });
       }
 
+      let _starsCanvas: HTMLCanvasElement | null = null;
       let _starsCleanup: (() => void) | null = null;
 
       function initStars() {
+        const canvas = document.getElementById('stars') as HTMLCanvasElement | null;
+        if (!canvas || canvas === _starsCanvas) return;
+
         _starsCleanup?.();
         _starsCleanup = null;
-
-        const canvas = document.getElementById('stars') as HTMLCanvasElement | null;
-        if (!canvas) return;
+        _starsCanvas = canvas;
 
         const ctx = canvas.getContext('2d')!;
         ctx.imageSmoothingEnabled = false;
@@ -164,6 +169,7 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         }
 
         function resize() {
+          if (canvas.width === window.innerWidth && canvas.height === window.innerHeight) return;
           canvas.width = window.innerWidth;
           canvas.height = window.innerHeight;
           build();
@@ -222,6 +228,54 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
       document.addEventListener('astro:page-load', initStickyNav);
       document.addEventListener('astro:page-load', initLogoFit);
       document.addEventListener('astro:page-load', initStars);
+    </script>
+    <script>
+      import onekoConfig from '../config/oneko';
+
+      interface Cat {
+        goTo(target: { x: number; y: number }): Promise<boolean>;
+        say(text: string, options?: { duration?: number }): void;
+        sit(): void;
+        follow(): void;
+        update(config: Record<string, unknown>): void;
+        destroy(): void;
+      }
+
+      let cat: Cat | null = null;
+      let wandering = false;
+
+      function randomPos() {
+        const m = 80;
+        return {
+          x: m + Math.random() * Math.max(0, window.innerWidth - m * 2),
+          y: m + Math.random() * Math.max(0, window.innerHeight - m * 2),
+        };
+      }
+
+      async function wander() {
+        wandering = true;
+        while (wandering && cat) {
+          const arrived = await cat.goTo(randomPos());
+          if (!arrived || !wandering) break;
+          await new Promise<void>(r => setTimeout(r, 600 + Math.random() * 1800));
+        }
+      }
+
+      async function initCat() {
+        // @ts-ignore
+        const { createOneko } = await import(/* @vite-ignore */ 'https://oneko.dhrv.pw/oneko.js');
+        cat = createOneko(onekoConfig) as Cat;
+        wander();
+      }
+
+      function teardownCat() {
+        wandering = false;
+        cat?.destroy();
+        cat = null;
+      }
+
+      document.addEventListener('astro:page-load', initCat);
+      document.addEventListener('astro:before-swap', teardownCat);
     </script>
   </body>
 </html>

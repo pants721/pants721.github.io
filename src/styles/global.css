@@ -313,11 +313,23 @@ nav a[aria-current="page"] {
   color: var(--text);
 }
 
+/* ── Tab-switch flash suppression ───────────────────────────── */
+.no-transition * {
+  transition-duration: 0s !important;
+}
+
 /* ── Oneko ───────────────────────────────────────────────────── */
 oneko-cat {
-  --background: var(--bg);
-  --foreground: var(--text);
-  --border: var(--border);
+  --background:        var(--bg);
+  --foreground:        var(--text);
+  --muted:             var(--bg-alt);
+  --muted-foreground:  var(--text-muted);
+  --border:            var(--border);
+  --primary:           var(--text);
+  --primary-foreground: var(--bg);
+  --accent:            var(--bg-alt);
+  --accent-foreground: var(--text);
+  --destructive:       #c0392b;
 }
 
 /* ── Footer ──────────────────────────────────────────────────── */
