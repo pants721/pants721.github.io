@@ -1,46 +1,47 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { firstSentence } from '../../lib/first-sentence';
 
-const allPosts = await getCollection('writing', ({ data }) => !data.draft);
+const allPosts = await getCollection('ramblings', ({ data }) => !data.draft);
 const posts = allPosts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 const types = [...new Set(posts.map(p => p.data.type))].sort();
 
 const byYear = posts.reduce((acc, post) => {
-  const year = post.data.pubDate.getFullYear();
+  const year = post.data.pubDate.getUTCFullYear();
   (acc[year] ??= []).push(post);
   return acc;
 }, {} as Record<number, typeof posts>);
 const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
 ---
-<BaseLayout title="Writing">
-  <h1>Writing</h1>
+<BaseLayout title="ramblings">
+  <h1>ramblings</h1>
 
   <div class="writing-filters">
-    <button class="filter-btn active" data-filter="all">all</button>
+    <button class="filter-btn active" data-filter="all">[all]</button>
     {types.map(type => (
-      <button class="filter-btn" data-filter={type}>{type}</button>
+      <button class="filter-btn" data-filter={type}>[{type}]</button>
     ))}
   </div>
 
   <div id="writing-list">
   {years.map(year => (
     <section class="year-group" data-year={year}>
-      <h2>{year}</h2>
-      <ul>
+      <h3>{year}</h3>
+      <ul class="index-list">
         {byYear[year].map(post => (
           <li data-type={post.data.type}>
             <div class="post-row">
-              <a class="plain-link" href={`/writing/${post.id}`}>{post.data.title}</a>
+              <a class="plain-link" href={`/ramblings/${post.id}`}>{post.data.title}</a>
               <span class="post-meta">
                 <small>{post.data.type}</small>
                 <time datetime={post.data.pubDate.toISOString()}>
-                  {post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  {post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toLowerCase()}
                 </time>
               </span>
             </div>
-            {post.data.description && (
-              <p class="post-desc">{post.data.description}</p>
+            {(post.data.description || firstSentence(post.body)) && (
+              <p class="post-desc">{post.data.description || firstSentence(post.body)}</p>
             )}
           </li>
         ))}
@@ -63,7 +64,7 @@ const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
     border: none;
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.9rem; /* matches section h2 in global.css */
     padding: 0.2rem 0;
     cursor: pointer;
     transition: color 0.15s;
@@ -73,6 +74,7 @@ const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
     color: var(--text);
   }
 
+  /* Dashed underline = "you are here" (matches the current nav link). */
   .filter-btn.active {
     color: var(--text-muted);
     text-decoration: underline;
@@ -81,7 +83,8 @@ const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
     text-underline-offset: 3px;
   }
 
-  .year-group h2 {
+  .year-group h3 {
+    color: var(--text);
     margin-block-end: 0.5rem;
     text-align: right;
   }

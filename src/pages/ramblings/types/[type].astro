@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing', ({ data }) => !data.draft);
+  const posts = await getCollection('ramblings', ({ data }) => !data.draft);
   const types = [...new Set(posts.map(p => p.data.type))];
   return types.map(type => ({
     params: { type },
@@ -15,15 +15,15 @@ const { type } = Astro.params;
 const { posts } = Astro.props;
 const sorted = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 ---
-<BaseLayout title={`Writing: ${type}`}>
+<BaseLayout title={`ramblings: ${type}`}>
   <h1>{type}</h1>
-  <ul>
+  <ul class="index-list">
     {sorted.map(post => (
       <li>
-        <a class="plain-link" href={`/writing/${post.id}`}>{post.data.title}</a>
-        <span> &mdash; <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.getFullYear()}</time></span>
+        <a class="plain-link" href={`/ramblings/${post.id}`}>{post.data.title}</a>
+        <span> &mdash; <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.getUTCFullYear()}</time></span>
       </li>
     ))}
   </ul>
-  <p><a class="plain-link meta-link" href="/writing">&larr; All writing</a></p>
+  <p><a class="plain-link meta-link" href="/ramblings">&lt;- all ramblings</a></p>
 </BaseLayout>

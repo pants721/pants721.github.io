@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing', ({ data }) => !data.draft);
+  const posts = await getCollection('ramblings', ({ data }) => !data.draft);
   return posts.map(post => ({
     params: { slug: post.id },
     props: { post },
@@ -12,12 +12,19 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+
+// Drop cap on stories and essays, but not on short posts (like the essay
+// stubs that just link to a PDF), where one would swamp the text.
+const DROP_CAP_TYPES = ['fiction', 'essay'];
+const words = post.body?.split(/\s+/).length ?? 0;
+const dropCap = DROP_CAP_TYPES.includes(post.data.type) && words >= 150;
 ---
 <PostLayout
   title={post.data.title}
   type={post.data.type}
   pubDate={post.data.pubDate}
   description={post.data.description}
+  dropCap={dropCap}
 >
   <Content />
 </PostLayout>

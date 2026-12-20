@@ -1,0 +1,97 @@
+---
+// Laid out like the ramblings index: year groups, title with the date on the
+// right, description underneath. (No filters: work entries have no types.)
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const allProjects = await getCollection('work', ({ data }) => !data.draft);
+const projects = allProjects.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const byYear = projects.reduce((acc, project) => {
+  const year = project.data.pubDate.getUTCFullYear();
+  (acc[year] ??= []).push(project);
+  return acc;
+}, {} as Record<number, typeof projects>);
+const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
+---
+<BaseLayout title="work">
+  <h1>work</h1>
+
+  {years.map(year => (
+    <section class="year-group">
+      <h3>{year}</h3>
+      <ul class="index-list">
+        {byYear[year].map(project => (
+          <li>
+            <div class="post-row">
+              <a class="plain-link" href={`/work/${project.id}`}>{project.data.title}</a>
+              <span class="post-meta">
+                {project.data.url && (
+                  <small><a class="repo-link" href={project.data.url}>[repo]</a></small>
+                )}
+                <time datetime={project.data.pubDate.toISOString()}>
+                  {project.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toLowerCase()}
+                </time>
+              </span>
+            </div>
+            {project.data.description && (
+              <p class="post-desc">{project.data.description}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  /* Same as the ramblings index (src/pages/ramblings/index.astro). */
+  .year-group h3 {
+    color: var(--text);
+    margin-block-end: 0.5rem;
+    text-align: right;
+  }
+
+  .year-group ul {
+    padding-left: 0;
+  }
+
+  .year-group li {
+    padding-block: 0.4rem;
+  }
+
+  .post-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .post-row a {
+    font-size: 1.05rem;
+  }
+
+  .post-desc {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-block-end: 0;
+    max-width: none;
+    padding-top: 0.1rem;
+  }
+
+  .repo-link {
+    color: var(--text-muted);
+  }
+
+  .repo-link:hover {
+    color: var(--text);
+  }
+
+  .post-meta {
+    display: flex;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    align-items: baseline;
+  }
+</style>

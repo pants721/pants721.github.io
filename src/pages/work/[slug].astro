@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
+  const projects = await getCollection('work', ({ data }) => !data.draft);
   return projects.map(project => ({
     params: { slug: project.id },
     props: { project },
@@ -18,15 +18,17 @@ const { Content } = await render(project);
     <h1>{project.data.title}</h1>
     <p class="post-meta">
       {project.data.description}
-      {project.data.year && <><span class="post-meta-sep" aria-hidden="true">&middot;</span>{project.data.year}</>}
+      <span class="post-meta-sep" aria-hidden="true">&middot;</span>{project.data.pubDate.getUTCFullYear()}
     </p>
-    {project.data.url && <p><a class="plain-link meta-link" href={project.data.url}>View project &rarr;</a></p>}
+    {project.data.url && <p><a class="plain-link meta-link" href={project.data.url}>repo -&gt;</a></p>}
     {project.data.tags.length > 0 && (
       <ul>
         {project.data.tags.map(tag => <li>{tag}</li>)}
       </ul>
     )}
-    <Content />
-    <p><a class="plain-link meta-link" href="/projects">&larr; All projects</a></p>
+    <div class="md">
+      <Content />
+    </div>
+    <p><a class="plain-link meta-link" href="/work">&lt;- all work</a></p>
   </article>
 </BaseLayout>
