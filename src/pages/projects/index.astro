@@ -10,7 +10,7 @@ const projects = allProjects.sort((a, b) => (b.data.year ?? 0) - (a.data.year ??
   <ul>
     {projects.map(project => (
       <li>
-        <a href={`/projects/${project.id}`}>{project.data.title}</a>
+        <a class="plain-link" href={`/projects/${project.id}`}>{project.data.title}</a>
         <span> &mdash; {project.data.description}</span>
         {project.data.year && <span> ({project.data.year})</span>}
       </li>

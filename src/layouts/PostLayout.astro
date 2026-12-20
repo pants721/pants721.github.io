@@ -18,10 +18,10 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
 <BaseLayout title={title} description={description}>
   <article>
     <h1>{title}</h1>
-    <p>
-      <a href={`/writing/types/${type}`}>{type}</a>
-      &mdash;
+    <p class="post-meta">
       <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+      <span class="post-meta-sep" aria-hidden="true">&middot;</span>
+      <a href={`/writing/types/${type}`}>{type}</a>
     </p>
     <slot />
   </article>

@@ -31,7 +31,7 @@ const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
         {byYear[year].map(post => (
           <li data-type={post.data.type}>
             <div class="post-row">
-              <a href={`/writing/${post.id}`}>{post.data.title}</a>
+              <a class="plain-link" href={`/writing/${post.id}`}>{post.data.title}</a>
               <span class="post-meta">
                 <small>{post.data.type}</small>
                 <time datetime={post.data.pubDate.toISOString()}>

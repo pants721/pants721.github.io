@@ -20,10 +20,10 @@ const sorted = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.ge
   <ul>
     {sorted.map(post => (
       <li>
-        <a href={`/writing/${post.id}`}>{post.data.title}</a>
+        <a class="plain-link" href={`/writing/${post.id}`}>{post.data.title}</a>
         <span> &mdash; <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.getFullYear()}</time></span>
       </li>
     ))}
   </ul>
-  <p><a href="/writing">&larr; All writing</a></p>
+  <p><a class="plain-link" href="/writing">&larr; All writing</a></p>
 </BaseLayout>

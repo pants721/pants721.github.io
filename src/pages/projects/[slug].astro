@@ -18,13 +18,13 @@ const { Content } = await render(project);
     <h1>{project.data.title}</h1>
     <p>{project.data.description}</p>
     {project.data.year && <p>{project.data.year}</p>}
-    {project.data.url && <p><a href={project.data.url}>View project &rarr;</a></p>}
+    {project.data.url && <p><a class="plain-link" href={project.data.url}>View project &rarr;</a></p>}
     {project.data.tags.length > 0 && (
       <ul>
         {project.data.tags.map(tag => <li>{tag}</li>)}
       </ul>
     )}
     <Content />
-    <p><a href="/projects">&larr; All projects</a></p>
+    <p><a class="plain-link" href="/projects">&larr; All projects</a></p>
   </article>
 </BaseLayout>

@@ -7,10 +7,11 @@ const recent = allPosts
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, 5);
 ---
-<BaseLayout title="[Your Name]">
+<BaseLayout title="nukem.dev">
   <section>
-    <h1>[Your Name]</h1>
-    <p>[One or two sentences about who you are and what this site is for.]</p>
+    <h1>Lucas Newcomb</h1>
+    <p>of wires and words and stars</p>
+    <!-- <a class="plain-link" href="/about">more &rarr;</a> -->
   </section>
 
   <section>
@@ -18,11 +19,11 @@ const recent = allPosts
     <ul>
       {recent.map(post => (
         <li>
-          <a href={`/writing/${post.id}`}>{post.data.title}</a>
+          <a class="plain-link" href={`/writing/${post.id}`}>{post.data.title}</a>
           <span> &mdash; {post.data.type}</span>
         </li>
       ))}
     </ul>
-    <p><a href="/writing">All writing &rarr;</a></p>
+    <p><a class="plain-link" href="/writing">All writing &rarr;</a></p>
   </section>
 </BaseLayout>

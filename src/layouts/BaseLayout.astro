@@ -63,7 +63,10 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         <a href="/resume.pdf">Résumé</a>
         <a href="/contact" aria-current={isActive('/contact') ? 'page' : undefined}>Contact</a>
       </div>
-      <button id="theme-toggle" aria-label="Toggle theme"></button>
+      <div class="nav-toggles">
+        <button id="theme-toggle" aria-label="Toggle theme"></button>
+        <button id="cat-toggle" aria-label="Toggle cat"></button>
+      </div>
     </nav>
     <main>
       <slot />
@@ -93,7 +96,13 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         toggle.textContent = getTheme() === 'dark' ? '[day]' : '[nite]';
 
         toggle.addEventListener('click', () => {
-          setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+          const next = getTheme() === 'dark' ? 'light' : 'dark';
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!document.startViewTransition || reduceMotion) {
+            setTheme(next);
+            return;
+          }
+          document.startViewTransition(() => setTheme(next));
         }, { signal: _toggleController.signal });
       }
 
@@ -138,20 +147,27 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
           const gutter = (window.innerWidth - CONTENT_W) / 2;
           const narrow = gutter < 20;
 
-          if (narrow) {
-            const count = Math.min(Math.floor(window.innerWidth * window.innerHeight / 10000), 80);
+          // Sparse, dim, 1px stars that sit behind text without reading as specks.
+          function addFaint(x0: number, width: number) {
+            const count = Math.min(Math.floor(width * window.innerHeight / 10000), 80);
             for (let i = 0; i < count; i++) {
               stars.push({
-                x: Math.floor(Math.random() * window.innerWidth),
+                x: Math.floor(x0 + Math.random() * width),
                 y: Math.floor(Math.random() * window.innerHeight),
                 size: 1,
                 base: 0.15 + Math.random() * 0.35,
                 phase: Math.random() * Math.PI * 2,
-                rate: 0.4 + Math.random() * 1.6,
+                rate: 0.2 + Math.random() * 0.8,
               });
             }
+          }
+
+          if (narrow) {
+            addFaint(0, window.innerWidth);
             return;
           }
+
+          addFaint(gutter, CONTENT_W);
 
           const count = Math.min(Math.floor(gutter * window.innerHeight * 2 / 6000), 200);
           const rEdge = window.innerWidth - gutter;
@@ -163,7 +179,7 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
               size: Math.random() < 0.8 ? 1 : 2,
               base: 0.3 + Math.random() * 0.7,
               phase: Math.random() * Math.PI * 2,
-              rate: 0.4 + Math.random() * 1.6,
+              rate: 0.2 + Math.random() * 0.8,
             });
           }
         }
@@ -230,7 +246,7 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
       document.addEventListener('astro:page-load', initStars);
     </script>
     <script>
-      import onekoConfig from '../config/oneko';
+      import onekoConfig, { skins } from '../config/oneko';
 
       interface Cat {
         goTo(target: { x: number; y: number }): Promise<boolean>;
@@ -243,6 +259,12 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
 
       let cat: Cat | null = null;
       let wandering = false;
+
+      const currentSkin = () =>
+        document.documentElement.getAttribute('data-theme') === 'light' ? skins.light : skins.dark;
+
+      new MutationObserver(() => cat?.update({ skin: currentSkin() }))
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
       function randomPos() {
         const m = 80;
@@ -261,10 +283,16 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         }
       }
 
+      const catEnabled = () => {
+        try { return localStorage.getItem('cat') !== 'off'; } catch { return true; }
+      };
+
       async function initCat() {
+        if (cat || !catEnabled()) return;
         // @ts-ignore
         const { createOneko } = await import(/* @vite-ignore */ 'https://oneko.dhrv.pw/oneko.js');
-        cat = createOneko(onekoConfig) as Cat;
+        if (cat || !catEnabled()) return; // toggled off (or created) while loading
+        cat = createOneko({ ...onekoConfig, skin: currentSkin() }) as Cat;
         wander();
       }
 
@@ -274,6 +302,26 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         cat = null;
       }
 
+      let _catToggleController: AbortController | null = null;
+
+      function initCatToggle() {
+        _catToggleController?.abort();
+        _catToggleController = new AbortController();
+
+        const toggle = document.getElementById('cat-toggle');
+        if (!toggle) return;
+        const label = () => { toggle.textContent = catEnabled() ? '[banish cat]' : '[summon cat]'; };
+        label();
+
+        toggle.addEventListener('click', () => {
+          const on = !catEnabled();
+          try { localStorage.setItem('cat', on ? 'on' : 'off'); } catch {}
+          if (on) initCat(); else teardownCat();
+          label();
+        }, { signal: _catToggleController.signal });
+      }
+
+      document.addEventListener('astro:page-load', initCatToggle);
       document.addEventListener('astro:page-load', initCat);
       document.addEventListener('astro:before-swap', teardownCat);
     </script>
