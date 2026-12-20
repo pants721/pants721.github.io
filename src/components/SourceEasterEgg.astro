@@ -1,0 +1,18 @@
+---
+// An HTML comment for people who view the page source. Rendered with
+// set:html so it can carry the build's commit hash. Plain ASCII only, and
+// never two hyphens in a row (that would end the comment early).
+import { commitHash } from '../config/build-info';
+
+const art = String.raw`
+   n u k e m . d e v
+
+   if you found this: 
+   - read stoner by john williams
+   - email me about it: lucas@nukem.dev
+`;
+
+if (art.includes('--')) throw new Error('easter egg contains "--", which would break the HTML comment');
+const comment = `<!--${art}-->`;
+---
+<Fragment set:html={comment} />
