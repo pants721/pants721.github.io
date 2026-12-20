@@ -1,0 +1,25 @@
+---
+// Bulleted list of books, titles in italics, optional rating.
+import type { Book } from '../config/goodreads';
+
+interface Props {
+  books: Book[];
+  showRating?: boolean;
+}
+const { books, showRating = false } = Astro.props;
+---
+<ul class="reading-list">
+  {books.map(book => (
+    <li>
+      <em>{book.title}</em>{book.author && <> by {book.author}</>}
+      {showRating && book.rating !== null && <span class="rating"> &mdash; {book.rating}/5</span>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* Bullets and spacing come from the site-wide list style in global.css. */
+  .rating {
+    color: var(--text-muted);
+  }
+</style>

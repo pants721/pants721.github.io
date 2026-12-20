@@ -1,0 +1,76 @@
+---
+// Not linked from the nav on purpose.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReadingList from '../components/ReadingList.astro';
+import { read, fetchedOn } from '../config/goodreads';
+---
+<BaseLayout title="bookshelf">
+  <h1>bookshelf</h1>
+
+  <!-- Goodreads grid widget for the "read" shelf, covers only (embed code from
+       Goodreads). The static HTML is a placeholder; the script replaces it.
+       Sorted by date read, newest first, to match the list below
+       (src/config/goodreads.ts fetches the list with the same sort). -->
+  <style is:inline type="text/css" media="screen">
+    .gr_grid_container {
+      /* customize grid container div here. eg: width: 500px; */
+    }
+
+    /* 60×92 covers: 11 fit across the text column; more wrap to a new row
+       (the covers float), so the shelf never gets wider than the page. */
+    .gr_grid_book_container {
+      float: left;
+      width: 60px;
+      height: 92px;
+      padding: 0px 0px;
+      overflow: hidden;
+    }
+
+    .gr_grid_book_container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+  <div id="gr_grid_widget_1797740643">
+    <div class="gr_grid_container">
+      <div class="gr_grid_book_container"><a title="East of Eden" rel="nofollow" href="https://www.goodreads.com/book/show/4406.East_of_Eden"><img alt="East of Eden" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1639969375l/4406._SX80_.jpg" /></a></div>
+      <div class="gr_grid_book_container"><a title="Normal People" rel="nofollow" href="https://www.goodreads.com/book/show/41057294-normal-people"><img alt="Normal People" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1571423190l/41057294._SX80_.jpg" /></a></div>
+      <div class="gr_grid_book_container"><a title="Stoner" rel="nofollow" href="https://www.goodreads.com/book/show/166997.Stoner"><img alt="Stoner" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1742326950l/166997._SX80_.jpg" /></a></div>
+      <div class="gr_grid_book_container"><a title="Slaughterhouse-Five" rel="nofollow" href="https://www.goodreads.com/book/show/4981.Slaughterhouse_Five"><img alt="Slaughterhouse-Five" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1440319389l/4981._SX80_.jpg" /></a></div>
+      <div class="gr_grid_book_container"><a title="Pride and Prejudice" rel="nofollow" href="https://www.goodreads.com/book/show/129915654-pride-and-prejudice"><img alt="Pride and Prejudice" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1681804503l/129915654._SX80_.jpg" /></a></div>
+      <div class="gr_grid_book_container"><a title="The Alchemist" rel="nofollow" href="https://www.goodreads.com/book/show/18144590-the-alchemist"><img alt="The Alchemist" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1654371463l/18144590._SX80_.jpg" /></a></div>
+      <div class="gr_grid_book_container"><a title="Ready Player One (Ready Player One, #1)" rel="nofollow" href="https://www.goodreads.com/book/show/9969571-ready-player-one"><img alt="Ready Player One" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1500930947l/9969571._SX80_.jpg" /></a></div>
+      <div class="gr_grid_book_container"><a title="The Myth of Sisyphus" rel="nofollow" href="https://www.goodreads.com/book/show/91950.The_Myth_of_Sisyphus"><img alt="The Myth of Sisyphus" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1347654509l/91950._SX80_.jpg" /></a></div>
+      <noscript><br/>Share <a rel="nofollow" href="/">book reviews</a> and ratings with lucas, and even join a <a rel="nofollow" href="/group">book club</a> on Goodreads.</noscript>
+    </div>
+  </div>
+  <script is:inline src="https://www.goodreads.com/review/grid_widget/202583149.lucas's%20bookshelf?cover_size=medium&hide_link=true&hide_title=true&num_books=100&order=d&shelf=read&sort=date_read&widget_id=1797740643" type="text/javascript" charset="utf-8"></script>
+  <script is:inline>
+    // The widget only offers small/medium covers; swap in an 80px-wide cover
+    // (~1.3× the 60px display: a gentle step down
+    // that browsers scale cleanly; 100px+ came out grainy).
+    document.querySelectorAll('#gr_grid_widget_1797740643 img').forEach(function (img) {
+      img.loading = 'lazy';
+      img.src = img.src.replace(/\._S[XY]\d+_\./, '._SX80_.');
+    });
+  </script>
+  <div class="widget-clear"></div>
+
+  {read.length > 0 ? (
+    <>
+      <p>read (as of {fetchedOn}):</p>
+      <ReadingList books={read} showRating />
+    </>
+  ) : (
+    <p>couldn't reach goodreads right now.</p>
+  )}
+</BaseLayout>
+
+<style>
+  /* The widget floats its covers; start the text below them. */
+  .widget-clear {
+    clear: both;
+    margin-block-end: 2rem;
+  }
+</style>
