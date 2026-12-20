@@ -16,15 +16,17 @@ const { Content } = await render(project);
 <BaseLayout title={project.data.title} description={project.data.description}>
   <article>
     <h1>{project.data.title}</h1>
-    <p>{project.data.description}</p>
-    {project.data.year && <p>{project.data.year}</p>}
-    {project.data.url && <p><a class="plain-link" href={project.data.url}>View project &rarr;</a></p>}
+    <p class="post-meta">
+      {project.data.description}
+      {project.data.year && <><span class="post-meta-sep" aria-hidden="true">&middot;</span>{project.data.year}</>}
+    </p>
+    {project.data.url && <p><a class="plain-link meta-link" href={project.data.url}>View project &rarr;</a></p>}
     {project.data.tags.length > 0 && (
       <ul>
         {project.data.tags.map(tag => <li>{tag}</li>)}
       </ul>
     )}
     <Content />
-    <p><a class="plain-link" href="/projects">&larr; All projects</a></p>
+    <p><a class="plain-link meta-link" href="/projects">&larr; All projects</a></p>
   </article>
 </BaseLayout>
