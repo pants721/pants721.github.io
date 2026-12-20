@@ -249,9 +249,19 @@ nav a[aria-current="page"] {
   transition: color 0.15s;
 }
 
-#theme-toggle:hover,
-#cat-toggle:hover {
-  color: var(--text);
+#theme-toggle,
+#cat-toggle {
+  -webkit-tap-highlight-color: transparent; /* no flash box on tap */
+  white-space: nowrap; /* "[banish cat]" stays on one line */
+}
+
+/* Hover brightening only where there's a real pointer: on touch screens a
+   tap "sticks" as hover and left the label lit up. */
+@media (hover: hover) {
+  #theme-toggle:hover,
+  #cat-toggle:hover {
+    color: var(--text);
+  }
 }
 
 /* ── Tab-switch flash suppression ───────────────────────────── */
@@ -557,6 +567,24 @@ section h2 {
 
   .nav-links a[href="/lucas-newcomb-resume.pdf"] {
     display: none;
+  }
+
+  /* Links on the first row, [day] [banish cat] in a row beneath. */
+  nav {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+
+  .nav-links {
+    grid-column: 1;
+  }
+
+  .nav-toggles {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    flex-direction: row;
+    align-items: center;
   }
 }
 

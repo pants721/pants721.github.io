@@ -70,8 +70,15 @@ const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
     transition: color 0.15s;
   }
 
-  .filter-btn:hover {
-    color: var(--text);
+  .filter-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Only with a real pointer: on touch screens a tap sticks as hover. */
+  @media (hover: hover) {
+    .filter-btn:hover {
+      color: var(--text);
+    }
   }
 
   /* Dashed underline = "you are here" (matches the current nav link). */
