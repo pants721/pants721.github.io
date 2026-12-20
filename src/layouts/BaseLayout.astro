@@ -2,8 +2,11 @@
 import '@fontsource/source-code-pro/400.css';
 import '@fontsource/source-code-pro/500.css';
 import '@fontsource/monaspace-krypton/400.css';
+import '@fontsource/monaspace-krypton/400-italic.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import { commitHash, lastUpdated } from '../config/build-info';
+import SourceEasterEgg from '../components/SourceEasterEgg.astro';
 
 interface Props {
   title: string;
@@ -13,11 +16,9 @@ const { title, description } = Astro.props;
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href);
-const startYear = 2026;
-const currentYear = new Date().getFullYear();
-const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${startYear}`;
 ---
 <html lang="en">
+  <SourceEasterEgg />
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -25,14 +26,31 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" href="/favicon.ico" />
+    <link rel="alternate" type="application/rss+xml" title="nukem.dev" href="/rss.xml" />
     <ClientRouter />
     <script is:inline>
+      // Theme: the visitor's own pick (saved by the toggle) wins; otherwise
+      // follow their system setting; with no system preference, dark.
+      var lightQuery = window.matchMedia('(prefers-color-scheme: light)');
       function applyTheme() {
         const stored = localStorage.getItem('theme');
-        document.documentElement.setAttribute('data-theme', stored ?? 'dark');
+        const system = lightQuery.matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', stored ?? system);
       }
       applyTheme();
+      // Track system changes live, unless the visitor has picked a theme.
+      lightQuery.addEventListener('change', function() {
+        if (!localStorage.getItem('theme')) {
+          applyTheme();
+          document.getElementById('theme-toggle')?.dispatchEvent(new Event('theme-sync'));
+        }
+      });
       document.addEventListener('astro:before-swap', applyTheme);
+      // Swap pages instantly: no fade between tabs. (The theme toggle's
+      // crossfade is its own view transition and is unaffected.)
+      document.addEventListener('astro:before-swap', function(e) {
+        e.viewTransition.skipTransition();
+      });
       document.addEventListener('astro:after-swap', applyTheme);
       document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'visible') {
@@ -49,16 +67,12 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
   <body>
     <canvas id="stars" aria-hidden="true" transition:persist></canvas>
     <nav data-oneko-zone="avoid">
-      <div class="nav-logo-clip">
-        <a href="/" class="nav-logo-full">nukem.dev</a>
-      </div>
-      <a href="/" class="nav-logo">n</a>
       <div class="nav-links">
-        <a href="/" aria-current={isActive('/') ? 'page' : undefined}>Home</a>
-        <a href="/writing" aria-current={isActive('/writing') ? 'page' : undefined}>Writing</a>
-        <a href="/projects" aria-current={isActive('/projects') ? 'page' : undefined}>Projects</a>
-        <a href="/resume.pdf">Résumé</a>
-        <a href="/contact" aria-current={isActive('/contact') ? 'page' : undefined}>Contact</a>
+        <a href="/" aria-current={isActive('/') ? 'page' : undefined}>home</a>
+        <a href="/ramblings" aria-current={isActive('/ramblings') ? 'page' : undefined}>ramblings</a>
+        <a href="/work" aria-current={isActive('/work') ? 'page' : undefined}>work</a>
+        <a href="/lucas-newcomb-resume.pdf">resume</a>
+        <a href="/contact" aria-current={isActive('/contact') ? 'page' : undefined}>contact</a>
       </div>
       <div class="nav-toggles">
         <button id="theme-toggle" aria-label="Toggle theme"></button>
@@ -69,7 +83,11 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
       <slot />
     </main>
     <footer>
-      <p>Lucas Newcomb &copy; {yearStr}</p>
+      <p>
+        <a href="/rss.xml">rss</a>
+        {lastUpdated && <><span class="post-meta-sep" aria-hidden="true">&middot;</span>last updated {lastUpdated}</>}
+        {commitHash && <><span class="post-meta-sep" aria-hidden="true">&middot;</span>commit {commitHash}</>}
+      </p>
     </footer>
     <script>
       let _toggleController: AbortController | null = null;
@@ -90,7 +108,10 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
           toggle.textContent = theme === 'dark' ? '[day]' : '[nite]';
         };
 
-        toggle.textContent = getTheme() === 'dark' ? '[day]' : '[nite]';
+        const label = () => { toggle.textContent = getTheme() === 'dark' ? '[day]' : '[nite]'; };
+        label();
+        // Fired by the head script when the system theme changes.
+        toggle.addEventListener('theme-sync', label, { signal: _toggleController.signal });
 
         toggle.addEventListener('click', () => {
           const next = getTheme() === 'dark' ? 'light' : 'dark';
@@ -101,23 +122,6 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
           }
           document.startViewTransition(() => setTheme(next));
         }, { signal: _toggleController.signal });
-      }
-
-      let _navScrollController: AbortController | null = null;
-
-      function initStickyNav() {
-        _navScrollController?.abort();
-        _navScrollController = new AbortController();
-
-        const nav = document.querySelector('nav');
-        if (!nav) return;
-
-        const update = () => nav.classList.toggle('stuck', window.scrollY > 0);
-        update();
-        window.addEventListener('scroll', update, {
-          passive: true,
-          signal: _navScrollController.signal,
-        });
       }
 
       let _starsCanvas: HTMLCanvasElement | null = null;
@@ -210,36 +214,7 @@ const yearStr = currentYear > startYear ? `${startYear}–${currentYear}` : `${s
         };
       }
 
-      let _logoFitCleanup: (() => void) | null = null;
-
-      function initLogoFit() {
-        _logoFitCleanup?.();
-        _logoFitCleanup = null;
-
-        const nav = document.querySelector('nav');
-        const logoFull = document.querySelector('.nav-logo-full') as HTMLElement | null;
-        if (!nav || !logoFull) return;
-
-        const logoWidth = logoFull.getBoundingClientRect().width;
-        if (logoWidth === 0) return;
-
-        // 1fr = (viewport - navPadding - contentWidth) / 2 >= logoWidth
-        // => threshold = contentWidth + 2 * logoWidth + navPadding
-        const navPadding = parseFloat(getComputedStyle(nav).paddingLeft) * 2;
-        const threshold = Math.ceil(760 + 2 * logoWidth + navPadding);
-
-        function update() {
-          nav!.classList.toggle('logo-too-wide', window.innerWidth < threshold);
-        }
-
-        update();
-        window.addEventListener('resize', update, { passive: true });
-        _logoFitCleanup = () => window.removeEventListener('resize', update);
-      }
-
       document.addEventListener('astro:page-load', initToggle);
-      document.addEventListener('astro:page-load', initStickyNav);
-      document.addEventListener('astro:page-load', initLogoFit);
       document.addEventListener('astro:page-load', initStars);
     </script>
     <script>

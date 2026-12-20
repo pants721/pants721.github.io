@@ -1,30 +1,49 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const allPosts = await getCollection('writing', ({ data }) => !data.draft);
-const recent = allPosts
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-  .slice(0, 5);
+import ReadingList from '../components/ReadingList.astro';
+import { currentlyReading, fetchedOn } from '../config/goodreads';
+import { topTracks } from '../config/spotify';
 ---
 <BaseLayout title="nukem.dev">
   <section>
-    <h1>nukem.dev</h1>
-    <h2>of wires and words and stars</h2>
-    <!-- <a class="plain-link" href="/about">more &rarr;</a> -->
-    <p>Howdy! I'm Lucas, welcome to my website. </p>
-  </section>
+    <h1 class="site-title">nukem.dev</h1>
+    <p class="site-tagline">of wires and words and stars</p>
+    <!-- <a class="plain-link" href="/about">more -&gt;</a> -->
+    <p>howdy! i'm lucas, welcome to my website. i'm a writer, musician, programmer, and computer engineering undergrad @ umd.</p>
+    <p>particularly obsessed with space and sending stuff up there.</p>
+    <p>only slightly less obsessed with volleyball, <a href="/bookshelf">books</a>, <a href="/wristcheck">watches</a>, and guitar.</p>
 
-  <section>
-    <h2>Recent Writing</h2>
-    <ul>
-      {recent.map(post => (
-        <li>
-          <a class="plain-link" href={`/writing/${post.id}`}>{post.data.title}</a>
-          <span> &mdash; {post.data.type}</span>
-        </li>
-      ))}
-    </ul>
-    <p><a class="plain-link meta-link" href="/writing">All writing &rarr;</a></p>
+    {currentlyReading.length > 0 && (
+      <>
+        <p>currently reading (as of {fetchedOn}):</p>
+        <ReadingList books={currentlyReading} />
+      </>
+    )}
+
+    <p><a class="plain-link meta-link" href="/bookshelf">bookshelf -&gt;</a></p>
+
+    {topTracks.length > 0 && (
+      <>
+        <p>bangers of the month (as of {fetchedOn}):</p>
+        <ul>
+          {topTracks.map(track => (
+            <li>&ldquo;{track.title}&rdquo; by {track.artist}</li>
+          ))}
+        </ul>
+      </>
+    )}
   </section>
 </BaseLayout>
+
+<style>
+  /* Title and tagline are one header block: tight together, with the
+     breathing room after the tagline instead of under the title. */
+  .site-title {
+    margin-block-end: 0;
+  }
+
+  .site-tagline {
+    color: var(--text-muted);
+    margin-block-end: 2rem;
+  }
+</style>

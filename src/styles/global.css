@@ -1,9 +1,3 @@
-@property --logo-fade {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
 /* ── Fonts ───────────────────────────────────────────────────── */
 @font-face {
   font-family: 'Departure Mono';
@@ -25,24 +19,51 @@
 :root {
   --content-width:   760px;
   --content-padding: 1.5rem;
-  --logo-duration:   0.2s;
 
   --font-serif: 'Times New Roman', Times, serif;
-  --font-mono:  'Monaspace Krypton', 'Departure Mono', 'Source Code Pro', monospace;
+  /* other serifs tried: 'EB Garamond', Garamond, Georgia, serif
+                         'Source Serif 4', Georgia, serif */
+  /* System monospace (the GitHub-style stack): SF Mono / Menlo on Mac,
+     Consolas on Windows, DejaVu / Liberation Mono on Linux. */
+  --font-mono:  ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  /* previous mono: 'Monaspace Krypton', 'Departure Mono', 'Source Code Pro' */
 
-  /* light mode defaults — warm paper */
-  --bg:         #F2E8D5;
-  --bg-alt:     #e8dcc6;
-  --text:       #3A2E25;
-  --text-muted: #7a6e62;
-  --link:       #3A2E25;
-  --border:     #c8bfb0;
+  /* light mode defaults — default Word document: white page, black text
+     and links, grays from Word's theme palette */
+  --bg:         #FFFFFF;
+  --bg-alt:     #F2F2F2;
+  --text:       #000000;
+  --text-muted: #595959;
+  /* Links: the classic browser-default blue and visited purple.
+     (ink version was #1F3A68 / #5E3A5C; monochrome was #000000) */
+  --link:         #0000EE;
+  --link-visited: #551A8B;
+  --border:     #D9D9D9;
+
+  /* previous light palette — warm paper:
+     --bg: #F2E8D5;  --bg-alt: #e8dcc6;  --text: #3A2E25;
+     --text-muted: #7a6e62;  --link: #3A2E25;  --border: #c8bfb0; */
 
   /* Type rule: serif for the writing itself (titles and body),
      mono for everything about the writing (dates, types, descriptions,
      section labels, nav, footer, controls). */
   --font-body:   var(--font-serif);
   --font-chrome: var(--font-mono);
+
+  /* Body size and line length, closer to a printed manuscript page:
+     ~85 characters per line. Times New Roman averages 0.40em per
+     character, so 34em ≈ 85 chars. (Was 1.1rem / 30em ≈ 75 chars.
+     EB Garamond: 0.37em per char. Source Serif 4: 0.47em.) */
+  --body-size: 1rem;
+  --measure:   34em;
+}
+
+/* Both themes are set entirely in the serif: every font-family in the
+   site goes through these variables, so pointing mono at the serif covers
+   titles, body, metadata, nav and controls. To bring mono back for one
+   theme, scope this rule (e.g. :root:not([data-theme="dark"])). */
+:root {
+  --font-mono: var(--font-serif);
 }
 
 [data-theme="dark"] {
@@ -50,7 +71,10 @@
   --bg-alt:     #0b1020;
   --text:       #cdd5e2;
   --text-muted: #6b7585;
-  --link:       #cdd5e2;
+  /* Softened blue / purple for night.
+     (ink version was #9DB0D4 / #B9A0C8; monochrome was #cdd5e2) */
+  --link:         #8ab4f8;
+  --link-visited: #c58af9;
   --border:     #1e2840;
 }
 
@@ -65,6 +89,7 @@ html {
 body {
   color: var(--text);
   font-family: var(--font-body);
+  font-size: var(--body-size);
   line-height: 1.65;
 }
 
@@ -82,12 +107,13 @@ h1, h2, h3, h4 {
   line-height: 1.2;
 }
 
-h1 { font-size: 2rem; }
+/* Breathing room under every page title. */
+h1 { font-size: 2rem; margin-block-end: 0.6em; }
 h2 { font-size: 1.4rem; }
 h3 { font-size: 1.1rem; }
 
 p {
-  max-width: 65ch;
+  max-width: var(--measure);
   margin-block-end: 1em;
 }
 
@@ -95,9 +121,10 @@ p {
 a {
   color: var(--link);
   text-decoration: underline;
-  text-decoration-style: dashed;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+}
+
+a:visited {
+  color: var(--link-visited);
 }
 
 /* Navigational links opt out; they only underline on hover.
@@ -111,9 +138,6 @@ footer a,
 a:hover {
   opacity: 0.75;
   text-decoration: underline;
-  text-decoration-style: dashed;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
 }
 
 time, small {
@@ -150,10 +174,8 @@ main {
 
 /* ── Nav ─────────────────────────────────────────────────────── */
 nav {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 10;
-  background: none;
   font-family: var(--font-chrome);
   font-size: 0.85rem;
   display: grid;
@@ -164,81 +186,6 @@ nav {
   min-height: 2.75rem;
 }
 
-nav::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 -3rem 0;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--bg) 88%, transparent) 40%,
-    transparent 100%
-  );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
-  z-index: -1;
-  pointer-events: none;
-}
-
-nav.stuck::before {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--bg) 75%, transparent) 40%,
-    transparent 100%
-  );
-}
-
-.nav-logo-clip {
-  grid-column: 1;
-  justify-self: stretch;
-  align-self: center;
-  overflow: hidden;
-  min-width: 0;
-  display: flex;
-  justify-content: flex-end;
-  --logo-fade: 0px;
-  mask-image: linear-gradient(to right, black calc(100% - var(--logo-fade)), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--logo-fade)), transparent 100%);
-  /* reverse: fade lingers through the return slide then dissolves */
-  transition: --logo-fade calc(var(--logo-duration) * 0.4) ease-out calc(var(--logo-duration) * 0.6);
-}
-
-nav.stuck .nav-logo-clip {
-  --logo-fade: 3ch;
-  /* forward: instant so letters are already fading when they hit the edge */
-  transition: --logo-fade 0s;
-}
-
-.nav-logo-full {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 2.5rem;
-  color: var(--text);
-  text-decoration: none;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: auto;
-  font-smooth: never;
-  text-rendering: optimizeSpeed;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translateX(0);
-  /* reverse: tiny delay so n can disappear first */
-  transition: transform var(--logo-duration) ease-out calc(var(--logo-duration) * 0.05);
-}
-
-nav.stuck .nav-logo-full {
-  /* 10ch clears the n past the clip boundary before standalone n appears */
-  transform: translateX(10ch);
-  pointer-events: none;
-  transition: transform var(--logo-duration) ease-out 0s;
-}
-
-.nav-logo,
-.nav-logo-full {
-  text-decoration: none !important;
-}
-
 .nav-links {
   grid-column: 2;
   display: flex;
@@ -247,37 +194,11 @@ nav.stuck .nav-logo-full {
   justify-content: center;
 }
 
-.nav-logo {
-  position: absolute;
-  left: calc(50% - var(--content-width) / 2 + var(--content-padding));
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 2.5rem;
-  color: var(--text);
-  text-decoration: none;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: auto;
-  font-smooth: never;
-  text-rendering: optimizeSpeed;
-  line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(calc(-1 * var(--content-padding)));
-  /* reverse: instant hide and reset, no animation needed */
-  transition: opacity 0s, transform 0s;
-}
 
-nav.stuck .nav-logo {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(0);
-  /* forward: snap visible then slide in after nukem.dev's n clears the clip */
-  transition:
-    opacity    0s                              calc(var(--logo-duration) * 0.9),
-    transform  calc(var(--logo-duration) * 0.25) ease-out calc(var(--logo-duration) * 0.9);
+/* Dashed underline means "you are here": the current nav link (and the
+   active filter on /ramblings). Ordinary links use the default underline. */
+nav a:visited {
+  color: var(--text);
 }
 
 nav a {
@@ -292,6 +213,10 @@ nav a {
 }
 
 nav a:hover {
+  /* a:hover's text-decoration shorthand would reset these to solid. */
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
   text-decoration-color: currentColor;
   opacity: 1;
 }
@@ -334,18 +259,150 @@ nav a[aria-current="page"] {
   transition-duration: 0s !important;
 }
 
+/* ── Markdown spacing ──────────────────────────────────────────── */
+/* In posts, the page follows the file: a newline is a line break
+   (remark-breaks) and a blank line is exactly one empty line, so blocks
+   are spaced by one line height and nothing else. Extra blank lines in
+   the file become extra empty lines (remark-tabs adds .blank-line). */
+.md > * {
+  margin-block: 0;
+}
+
+.md > * + * {
+  margin-block-start: 1lh;
+}
+
+.md > .blank-line {
+  height: 1lh;
+}
+
+/* Images in posts fit the text column and never run off the page. */
+.md img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* A caption line right under a post image (<small> after the image). */
+.md img + br + small {
+  color: var(--text-muted);
+}
+
+/* ── Drop cap (stories and essays) ───────────────────────────── */
+/* On the first paragraph of prose: the first <p> that isn't an image (so
+   a lead image, its caption, or an epigraph blockquote come first).
+   Its tab indent is dropped, as is usual beside a drop cap. */
+.md.drop-cap > p:not(:has(> img)):not(p:not(:has(> img)) ~ p) > .tab:first-child {
+  display: none;
+}
+
+.md.drop-cap > p:not(:has(> img)):not(p:not(:has(> img)) ~ p)::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.8;
+  padding: 0.07em 0.08em 0 0;
+}
+
+/* Browsers that know initial-letter size it to exactly three lines. */
+@supports (initial-letter: 3) {
+  .md.drop-cap > p:not(:has(> img)):not(p:not(:has(> img)) ~ p)::first-letter {
+    float: none;
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0 0.1em 0 0;
+    initial-letter: 3;
+  }
+}
+
+/* ── Margin notes ──────────────────────────────────────────────── */
+/* Footnotes ([^1]) rendered as asides in the margin, like pencil notes in
+   a notebook (see src/plugins/rehype-sidenotes.mjs). Wide screens: the
+   note floats into the right margin beside its line. Narrow screens: tap
+   the number to open the note under the line. */
+.sidenote-number {
+  cursor: pointer;
+  color: var(--text-muted);
+  vertical-align: super;
+  line-height: 0;
+}
+
+body .sidenote-number,
+body .sidenote {
+  font-size: 0.8em !important; /* beats the default-sizes experiment */
+}
+
+.sidenote-label {
+  vertical-align: super;
+  line-height: 0;
+  font-size: 0.85em;
+}
+
+.sidenote-toggle {
+  display: none;
+}
+
+.sidenote {
+  display: none;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.45;
+  text-indent: 0;
+}
+
+.sidenote em,
+.sidenote i {
+  font-style: normal; /* emphasis inside italic text flips upright */
+}
+
+.sidenote-toggle:checked + .sidenote {
+  display: block;
+  margin: 0.4em 0 0.6em 1.5em;
+  padding-left: 0.75em;
+  border-left: 1px solid var(--border);
+}
+
+@media (min-width: 1100px) {
+  .sidenote-number {
+    cursor: default;
+  }
+
+  .sidenote,
+  .sidenote-toggle:checked + .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    width: 13rem;
+    margin: 0.2em -15rem 0.8em 0;
+    padding: 0;
+    border: none;
+  }
+}
+
 /* ── Oneko ───────────────────────────────────────────────────── */
-oneko-cat {
+/* The cat library appends its sprite and speech bubble straight to <body>
+   and colors them with these variables, so define them on body (where
+   they inherit per theme). --border is already the site's own token. */
+body {
   --background:        var(--bg);
   --foreground:        var(--text);
   --muted:             var(--bg-alt);
   --muted-foreground:  var(--text-muted);
-  --border:            var(--border);
   --primary:           var(--text);
   --primary-foreground: var(--bg);
   --accent:            var(--bg-alt);
   --accent-foreground: var(--text);
   --destructive:       #c0392b;
+  --font-geist-pixel-square: var(--font-mono);
+}
+
+/* Speech bubble text (wrapper > text box, both made by the library): an
+   aside at <small> size, as wide as its text up to a sensible cap so short
+   lines stay on one line and long ones wrap a couple of times. Height is
+   left automatic. */
+body > div[aria-hidden="true"][style*="flex-direction"] > div:first-child {
+  font-size: smaller !important;
+  max-width: min(22em, 80vw) !important;
+  height: auto !important;
 }
 
 /* ── Footer ──────────────────────────────────────────────────── */
@@ -359,6 +416,12 @@ footer {
   z-index: 1;
 }
 
+/* Footer links (rss) take the footer's muted color, not the link color. */
+footer a,
+footer a:visited {
+  color: inherit;
+}
+
 footer p {
   max-width: none;
   margin-inline: auto;
@@ -369,7 +432,7 @@ footer p {
 article h1 {
   font-family: var(--font-body);
   font-size: 2.2rem;
-  margin-block-end: 0.5rem;
+  margin-block-end: 0.6em;
 }
 
 article > .post-meta {
@@ -390,29 +453,75 @@ article > .post-meta {
 /* Arrow links (back / more / external) are wayfinding, not writing. */
 .meta-link {
   font-family: var(--font-chrome);
-  font-size: 0.8rem;
+  font-size: inherit; /* same size as the body text around it */
 }
 
-article ul, article ol {
+/* Tabs from Markdown (see src/plugins/remark-tabs.mjs). */
+.tab {
+  white-space: pre;
+  tab-size: 4;
+}
+
+/* ── Lists (site-wide) ───────────────────────────────────────── */
+/* Every plain list on the site: same spacing, star bullets (✦ in dark,
+   hollow ✧ in light). Index lists (.index-list) and Markdown task lists
+   have their own markers. */
+main ul,
+main ol {
   padding-left: 1.5rem;
-  max-width: 65ch;
+  max-width: var(--measure);
   margin-block-end: 1em;
 }
 
-/* ── Lists (index pages) ─────────────────────────────────────── */
 main ul {
-  list-style: none;
+  list-style: '✦  ';
 }
 
-main ul li {
+:root:not([data-theme="dark"]) main ul {
+  list-style: '✧  ';
+}
+
+main ul.contains-task-list,
+:root:not([data-theme="dark"]) main ul.contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+/* ── Lists (index pages) ─────────────────────────────────────── */
+/* .index-list: the lists of posts/projects. Lists inside a post or project
+   page are part of the writing and keep normal list styling. */
+.index-list,
+:root:not([data-theme="dark"]) .index-list {
+  list-style: none;
+  padding-left: 0;
+  max-width: none;
+}
+
+.index-list > li {
   padding-block: 0.4rem;
-  border-bottom: 1px solid var(--border);
   font-family: var(--font-chrome);
   font-size: 0.8rem;
 }
 
+/* Chapter-break divider between entries instead of a rule. Keyed off the
+   nearest earlier visible entry, so filtering on /ramblings stays tidy. */
+.index-list > li:not([hidden]) ~ li::before {
+  content: '*\2003*\2003*';
+  display: block;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  padding-block-end: 0.8rem;
+}
+
+/* The " — poem" / " — description" after a list title is a subtitle. */
+.index-list > li > span {
+  color: var(--text-muted);
+}
+
 /* Titles in lists are the writing: serif. */
-main ul li a {
+.index-list > li a {
   font-family: var(--font-body);
   font-size: 1.05rem;
 }
@@ -430,40 +539,15 @@ section h2 {
   margin-block-end: 1rem;
 }
 
-/* ── Logo fit: toggled by JS once actual logo width is measured ── */
-nav.logo-too-wide .nav-logo-clip {
-  display: none;
-}
-
-nav.logo-too-wide .nav-logo,
-nav.logo-too-wide.stuck .nav-logo {
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
-  transition: none;
-}
-
-/* Below content width: n formula goes negative, pin to padding ── */
-@media (max-width: 760px) {
-  .nav-logo,
-  nav.stuck .nav-logo {
-    left: var(--content-padding);
-  }
-}
-
-/* ── Phone: n into grid flow, compact links, stars through main ── */
+/* ── Phone: compact links ── */
 @media (max-width: 540px) {
+  /* Titles scaled down for narrow screens. */
+  h1 { font-size: 1.6rem; }
+  article h1 { font-size: 1.75rem; }
+
   nav {
     grid-template-columns: auto 1fr auto;
     padding: 0.5rem var(--content-padding);
-  }
-
-  .nav-logo,
-  nav.stuck .nav-logo {
-    position: static;
-    left: auto;
-    top: auto;
-    bottom: auto;
   }
 
   .nav-links {
@@ -471,7 +555,26 @@ nav.logo-too-wide.stuck .nav-logo {
     font-size: 0.78rem;
   }
 
-  .nav-links a[href="/resume.pdf"] {
+  .nav-links a[href="/lucas-newcomb-resume.pdf"] {
     display: none;
   }
 }
+
+/* ── EXPERIMENT: default HTML sizes ─────────────────────────────── */
+/* Ignore the custom sizes above: everything inherits the body size, and
+   only the browser's default proportions apply (headings and <small>),
+   measured from --body-size. h1 is also set apart by bold. Delete this
+   block to go back to the custom sizes. */
+body *,
+body *::before,
+body *::after {
+  font-size: inherit !important;
+}
+
+body h1 { font-size: 2em !important; font-weight: 700; }
+body h2 { font-size: 1.5em !important; }
+body h3 { font-size: 1.17em !important; }
+body h4 { font-size: 1em !important; }
+body h5 { font-size: 0.83em !important; }
+body h6 { font-size: 0.67em !important; }
+body small { font-size: smaller !important; }
