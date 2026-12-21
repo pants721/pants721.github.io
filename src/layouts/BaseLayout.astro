@@ -149,14 +149,15 @@ const isActive = (href: string) =>
           const narrow = gutter < 20;
 
           // Sparse, dim, 1px stars that sit behind text without reading as specks.
-          function addFaint(x0: number, width: number) {
+          // On phones there's no gutter, so these are the only stars: lift them a bit.
+          function addFaint(x0: number, width: number, bright = false) {
             const count = Math.min(Math.floor(width * window.innerHeight / 10000), 80);
             for (let i = 0; i < count; i++) {
               stars.push({
                 x: Math.floor(x0 + Math.random() * width),
                 y: Math.floor(Math.random() * window.innerHeight),
                 size: 1,
-                base: 0.15 + Math.random() * 0.35,
+                base: bright ? 0.3 + Math.random() * 0.5 : 0.15 + Math.random() * 0.35,
                 phase: Math.random() * Math.PI * 2,
                 rate: 0.2 + Math.random() * 0.8,
               });
@@ -164,7 +165,7 @@ const isActive = (href: string) =>
           }
 
           if (narrow) {
-            addFaint(0, window.innerWidth);
+            addFaint(0, window.innerWidth, true);
             return;
           }
 
@@ -238,20 +239,34 @@ const isActive = (href: string) =>
       new MutationObserver(() => cat?.update({ skin: currentSkin() }))
         .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+      const isPhone = () =>
+        window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 540;
+
+      // A random spot inside the viewport, clear of the edges and of the nav
+      // (an avoid zone). On a phone the screen is small, so the margins scale
+      // down with it instead of squeezing the cat into a sliver.
       function randomPos() {
-        const m = 80;
-        return {
-          x: m + Math.random() * Math.max(0, window.innerWidth - m * 2),
-          y: m + Math.random() * Math.max(0, window.innerHeight - m * 2),
-        };
+        const w = window.innerWidth, h = window.innerHeight;
+        const m = isPhone() ? Math.min(48, w * 0.12) : 80;
+        const nav = document.querySelector('nav')?.getBoundingClientRect();
+        const top = Math.max(m, nav && nav.bottom > 0 ? nav.bottom + 24 : m);
+        const pick = (lo: number, hi: number) => lo + Math.random() * Math.max(0, hi - lo);
+        return { x: pick(m, w - m), y: pick(Math.min(top, h - m), h - m) };
       }
 
+      const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+
+      let wanderRun = 0;
+
       async function wander() {
+        const run = ++wanderRun; // a newer loop (cat re-summoned) retires this one
         wandering = true;
-        while (wandering && cat) {
-          const arrived = await cat.goTo(randomPos());
-          if (!arrived || !wandering) break;
-          await new Promise<void>(r => setTimeout(r, 600 + Math.random() * 1800));
+        while (wandering && cat && run === wanderRun) {
+          // goTo never settles if the cat gets wedged (an obstacle or the screen
+          // edge), so give each trip a deadline and pick somewhere new after it.
+          await Promise.race([cat.goTo(randomPos()), sleep(isPhone() ? 5000 : 9000)]);
+          if (!wandering || !cat || run !== wanderRun) break;
+          await sleep(600 + Math.random() * 1800);
         }
       }
 

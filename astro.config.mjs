@@ -8,6 +8,11 @@ import rehypeSidenotes from './src/plugins/rehype-sidenotes.mjs';
 export default defineConfig({
   // Public URL, used for absolute links in the RSS feed.
   site: 'https://nukem.dev',
+  // Emit /ramblings.html, not /ramblings/index.html, so the host serves
+  // /ramblings as-is instead of 301ing to /ramblings/. The redirect made
+  // history record the slash URL, so links never showed as :visited.
+  trailingSlash: 'never',
+  build: { format: 'file' },
   // Old URLs from before writing/projects became ramblings/work.
   redirects: {
     '/writing': '/ramblings',
