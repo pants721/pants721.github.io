@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { firstSentence } from '../../lib/first-sentence';
+import { titleHtml } from '../../lib/title';
 
 const allPosts = await getCollection('ramblings', ({ data }) => !data.draft);
 const posts = allPosts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
@@ -32,7 +33,7 @@ const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
         {byYear[year].map(post => (
           <li data-type={post.data.type}>
             <div class="post-row">
-              <a class="plain-link" href={`/ramblings/${post.id}`}>{post.data.title}</a>
+              <a class="plain-link" href={`/ramblings/${post.id}`} set:html={titleHtml(post.data.title)} />
               <span class="post-meta">
                 <small>{post.data.type}</small>
                 <time datetime={post.data.pubDate.toISOString()}>

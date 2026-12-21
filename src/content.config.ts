@@ -5,10 +5,20 @@ const ramblings = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/ramblings' }),
   schema: z.object({
     title: z.string(),
-    type: z.enum(['essay', 'poem', 'fiction', 'note']),
+    type: z.enum(['essay', 'poem', 'fiction', 'note', 'marginalia']),
     pubDate: z.coerce.date(),
     draft: z.boolean().default(false),
     description: z.string().optional(),
+    /** The book a marginalia post is about. Matched loosely against the
+        Goodreads shelves (see src/lib/marginalia.ts), so it only has to be
+        close: "Ready Player One" finds "Ready Player One (Ready Player One, #1)". */
+    book: z.object({
+      title: z.string(),
+      author: z.string(),
+    }).optional(),
+  }).refine(data => data.type !== 'marginalia' || data.book, {
+    message: 'marginalia posts need a book: { title, author }',
+    path: ['book'],
   }),
 });
 

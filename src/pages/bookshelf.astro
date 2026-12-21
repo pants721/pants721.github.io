@@ -2,7 +2,10 @@
 // Not linked from the nav on purpose.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReadingList from '../components/ReadingList.astro';
-import { read, fetchedOn } from '../config/goodreads';
+import { read, currentlyReading, fetchedOn } from '../config/goodreads';
+import { withMarginalia, warnUnmatched } from '../lib/marginalia';
+
+warnUnmatched([...read, ...currentlyReading]);
 ---
 <BaseLayout title="bookshelf">
   <h1>bookshelf</h1>
@@ -60,7 +63,7 @@ import { read, fetchedOn } from '../config/goodreads';
   {read.length > 0 ? (
     <>
       <p>read (as of {fetchedOn}):</p>
-      <ReadingList books={read} showRating />
+      <ReadingList books={withMarginalia(read)} showRating />
     </>
   ) : (
     <p>couldn't reach goodreads right now.</p>

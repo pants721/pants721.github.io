@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { titleHtml } from '../../../lib/title';
 
 export async function getStaticPaths() {
   const posts = await getCollection('ramblings', ({ data }) => !data.draft);
@@ -20,7 +21,7 @@ const sorted = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.ge
   <ul class="index-list">
     {sorted.map(post => (
       <li>
-        <a class="plain-link" href={`/ramblings/${post.id}`}>{post.data.title}</a>
+        <a class="plain-link" href={`/ramblings/${post.id}`} set:html={titleHtml(post.data.title)} />
         <span> &mdash; <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.getUTCFullYear()}</time></span>
       </li>
     ))}

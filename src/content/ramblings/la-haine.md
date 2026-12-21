@@ -1,5 +1,5 @@
 ---
-title: "La Haine - \"Jusqu'ici tout va bien\""
+title: "*La Haine* — \"Jusqu'ici tout va bien\""
 type: essay
 pubDate: 2024-06-11
 draft: false

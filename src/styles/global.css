@@ -286,6 +286,29 @@ nav a[aria-current="page"] {
   height: 1lh;
 }
 
+/* Quotes (> in Markdown): indented behind a thin rule, like an opened
+   margin note, in muted italics. */
+.md blockquote {
+  margin-inline: 1.5em 0;
+  padding-left: 0.75em;
+  border-left: 1px solid var(--border);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.md blockquote > * {
+  margin-block: 0;
+}
+
+.md blockquote > * + * {
+  margin-block-start: 1lh;
+}
+
+.md blockquote em,
+.md blockquote i {
+  font-style: normal; /* emphasis inside italic text flips upright */
+}
+
 /* Images in posts fit the text column and never run off the page. */
 .md img {
   display: block;

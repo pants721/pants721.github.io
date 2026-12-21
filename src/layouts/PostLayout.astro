@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { titleHtml, titleText } from '../lib/title';
 
 interface Props {
   title: string;
@@ -8,8 +9,10 @@ interface Props {
   description?: string;
   /** Open the post with a drop cap (see "Drop cap" in global.css). */
   dropCap?: boolean;
+  /** For marginalia: the book the post is about. */
+  book?: { title: string; author: string };
 }
-const { title, type, pubDate, description, dropCap = false } = Astro.props;
+const { title, type, pubDate, description, dropCap = false, book } = Astro.props;
 
 const formattedDate = pubDate.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -18,13 +21,19 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
   timeZone: 'UTC', // pubDate is a plain date (UTC midnight); don't shift it a day
 });
 ---
-<BaseLayout title={title} description={description}>
+<BaseLayout title={titleText(title)} description={description}>
   <article>
-    <h1>{title}</h1>
+    <h1 set:html={titleHtml(title)} />
     <p class="post-meta">
       <time datetime={pubDate.toISOString()}>{formattedDate}</time>
       <span class="post-meta-sep" aria-hidden="true">&middot;</span>
       <a href={`/ramblings/types/${type}`}>{type}</a>
+      {book && (
+        <>
+          <span class="post-meta-sep" aria-hidden="true">&middot;</span>
+          <a href="/bookshelf">on <em>{book.title}</em> by {book.author}</a>
+        </>
+      )}
     </p>
     <div class:list={["md", { 'drop-cap': dropCap }]}>
       <slot />

@@ -25,6 +25,7 @@ const dropCap = DROP_CAP_TYPES.includes(post.data.type) && words >= 150;
   pubDate={post.data.pubDate}
   description={post.data.description}
   dropCap={dropCap}
+  book={post.data.book}
 >
   <Content />
 </PostLayout>

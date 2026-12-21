@@ -1,5 +1,5 @@
 ---
-title: "Sinners: What does it mean to be immortal?"
+title: "*Sinners*: What does it mean to be immortal?"
 type: essay
 pubDate: 2025-05-13
 draft: true

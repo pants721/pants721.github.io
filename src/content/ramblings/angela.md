@@ -1,7 +1,7 @@
 ---
 title: "Angela"
 type: fiction
-pubDate: 2026-12-20
+pubDate: 2026-12-14
 draft: false
 ---
 ![Clive Barker’s Self Portrait: a dark profile of a man’s head against streaked yellow, with a pale, gaunt creature clinging to it, its mouth at his face and its eye looking out from his.](./images/barker-self-portrait.jpg)

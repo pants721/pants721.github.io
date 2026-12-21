@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReadingList from '../components/ReadingList.astro';
 import { currentlyReading, fetchedOn } from '../config/goodreads';
+import { withMarginalia } from '../lib/marginalia';
 import { topTracks } from '../config/spotify';
 ---
 <BaseLayout title="nukem.dev">
@@ -16,7 +17,7 @@ import { topTracks } from '../config/spotify';
     {currentlyReading.length > 0 && (
       <>
         <p>currently reading (as of {fetchedOn}):</p>
-        <ReadingList books={currentlyReading} />
+        <ReadingList books={withMarginalia(currentlyReading)} />
       </>
     )}
 

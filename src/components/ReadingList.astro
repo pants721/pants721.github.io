@@ -1,9 +1,10 @@
 ---
-// Bulleted list of books, titles in italics, optional rating.
-import type { Book } from '../config/goodreads';
+// Bulleted list of books, titles in italics, optional rating. A book with
+// a marginalia post gets a [notes] link to it.
+import type { LinkedBook } from '../lib/marginalia';
 
 interface Props {
-  books: Book[];
+  books: LinkedBook[];
   showRating?: boolean;
 }
 const { books, showRating = false } = Astro.props;
@@ -13,6 +14,7 @@ const { books, showRating = false } = Astro.props;
     <li>
       <em>{book.title}</em>{book.author && <> by {book.author}</>}
       {showRating && book.rating !== null && <span class="rating"> &mdash; {book.rating}/5</span>}
+      {book.marginalia && <a class="plain-link meta-link notes-link" href={book.marginalia}>[notes]</a>}
     </li>
   ))}
 </ul>
@@ -21,5 +23,10 @@ const { books, showRating = false } = Astro.props;
   /* Bullets and spacing come from the site-wide list style in global.css. */
   .rating {
     color: var(--text-muted);
+  }
+
+  .notes-link {
+    margin-inline-start: 0.4em;
+    font-size: 0.85em;
   }
 </style>
