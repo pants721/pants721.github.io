@@ -4,6 +4,8 @@ type: poem
 pubDate: 2026-12-22
 draft: false
 ---
+![a pale moon in a blue sky over a still lake at dusk. pink clouds mirrored in the water, framed by bare trees.](./images/earthshine-lake.jpg)
+
 pink and blue; languid and pale,
 forming mountains above the mirrorwater lake,
 up to that lucid and discreet Moon,
